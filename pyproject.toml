@@ -1,0 +1,7 @@
+[project]
+name = "XWUIDCollection"
+version = "1.0.0"
+dependencies = []
+
+[tool.gsuid]
+require_plugins = [{ id = "XutheringWavesUID", repo = "https://github.com/Loping151/XutheringWavesUID", branch = "main" }]

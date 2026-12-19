@@ -3,8 +3,10 @@
 </p>
 <h1 align="center">XWUIDCollection</h1>
 
-xwuid小合集，依赖 [XutheringWavesUID](../XutheringWavesUID) 的数据与渲染。
+xwuid小合集，依赖 [XutheringWavesUID](https://github.com/Loping151/XutheringWavesUID) 的数据与渲染。
 每个子目录（`wwncee`、`wwbingo`、`wwtappo` …）是一个独立小功能，统一挂在 `ww` 前缀下（可在插件管理里改前缀）。
+
+安装本插件前，请在核心插件目录依次执行 `git clone https://github.com/Loping151/core_kuro.git` 和 `git clone https://github.com/Loping151/XutheringWavesUID.git`，已安装的仓库跳过，完成后重启核心。
 
 ## 指令
 
