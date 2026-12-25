@@ -16,6 +16,7 @@ xwuid小合集，依赖 [XutheringWavesUID](https://github.com/Loping151/Xutheri
 | `ww高考` | 鸣潮成绩单（需有已上传记录总排行） |
 | `ww宾果` | 6×6 角色宾果图 |
 | `ww充值` / `ww充钱` | 充值商品列表；`ww充值1+2` 等生成订单确认图 |
+| `ww年度总结` / `ww年终总结` | 过去 12 个月的长图总结，每年 12 月到次年 3 月开放 |
 | `wwtp` / `wwtappo` | Tappo 开箱，一次十连；`wwtp10` 为 10 次十连 |
 | `wwtp图鉴` | Tappo 收集图鉴，可筛选 `角色` / `配件` / `表情`、稀有度、系列或角色名，如 `wwtp图鉴长离表情` |
 | `wwtp合成` | 一键合成：同品类同稀有度 10 份重复升一阶，最高阶 5 份换一个未拥有的 |
@@ -30,5 +31,9 @@ xwuid小合集，依赖 [XutheringWavesUID](https://github.com/Loping151/Xutheri
 `data/XWUIDCollection/tappo.json`：每日开箱上限（默认 100）、各稀有度概率、史诗保底、十连保底，默认按官方（90 / 9.5 / 0.49 / 0.01，无保底）。
 
 开箱记录存在 `data/XWUIDCollection/tappo/`，按当前特征码区分（`切换` 后看的是另一份）：有 token 的存 `uid/<uid>.json`（token 过期也算），仅绑定存 `user/<user_id>_<uid>.json`，未绑定存 `user/<user_id>.json`；绑定或登录后旧记录自动并入。每日次数跟着这份记录走。
+
+`data/XWUIDCollection/annual.json`：`AnnualAllYear` 打开后年度总结全年可用，默认关。
+
+年度总结里的唤取、声骸评分、指令次数来自本机数据，终焉矩阵和出战需要配置总排行 `WavesToken`，没有的部分不显示。指令次数每天归档到 `data/XWUIDCollection/annual/`，保留 370 天。
 
 充值默认仅预览，在控制台 `XWUIDCollectionRecharge` 开启「允许下单」后可下单，开启后自行负责。

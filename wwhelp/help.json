@@ -25,6 +25,14 @@
         "need_ck": true,
         "need_sk": false,
         "need_admin": false
+      },
+      {
+        "name": "年度总结",
+        "desc": "过去 12 个月的总结，12 月到 3 月开放",
+        "eg": "年度总结",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
       }
     ]
   },

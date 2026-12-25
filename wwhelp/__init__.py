@@ -20,7 +20,7 @@ sv_collection_help = SV("合集帮助")
 @sv_collection_help.on_fullmatch(
     ("c帮助", "c幫助", "合集帮助", "合集幫助", "帮助合集", "幫助合集"),
     block=True,
-    to_ai="""返回 XWUIDCollection（xwuid 小合集：高考、宾果、充值、Tappo 开箱）的命令帮助图。
+    to_ai="""返回 XWUIDCollection（xwuid 小合集：高考、宾果、充值、年度总结、Tappo 开箱）的命令帮助图。
 
 当用户问「合集帮助 / c帮助 / tappo 怎么玩」时调用。
 
