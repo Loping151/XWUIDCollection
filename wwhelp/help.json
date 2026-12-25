@@ -33,6 +33,14 @@
         "need_ck": false,
         "need_sk": false,
         "need_admin": false
+      },
+      {
+        "name": "年度总结角色",
+        "desc": "指定封面角色，留空恢复自动选择",
+        "eg": "设置年度总结角色椿",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
       }
     ]
   },

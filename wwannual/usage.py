@@ -30,6 +30,9 @@ create table if not exists usage (
     person integer, day integer, command integer, count integer, primary key (person, day, command)
 ) without rowid;
 create table if not exists done (day integer primary key);
+create table if not exists cover (
+    bot text, user text, uid text, role integer, primary key (bot, user, uid)
+) without rowid;
 """
 
 FEATURES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
@@ -138,6 +141,17 @@ def _load(bot_id: str, user_id: str, start: date) -> tuple[list[tuple[date, str,
         ).fetchall()
         done = db.execute("select day from done").fetchall()
     return [(date.fromordinal(day), name, count) for day, name, count in rows], {date.fromordinal(d) for (d,) in done}
+
+
+def set_cover(bot_id: str, user_id: str, uid: str, role_id: int) -> None:
+    with closing(_open()) as db, db:
+        db.execute("insert or replace into cover values (?, ?, ?, ?)", (bot_id, user_id, uid, role_id))
+
+
+def cover_of(bot_id: str, user_id: str, uid: str) -> int:
+    with closing(_open()) as db:
+        found = db.execute("select role from cover where bot = ? and user = ? and uid = ?", (bot_id, user_id, uid))
+        return next((role_id for (role_id,) in found), 0)
 
 
 def _span(start: date, end: date) -> list[date]:

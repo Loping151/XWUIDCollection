@@ -60,8 +60,9 @@ def share_path(role_id: int, resource: Path) -> Path:
     return resource / "share" / f"share_{table()['cover'][str(role_id)]['file']}.webp"
 
 
-def covers(resource: Path) -> set[int]:
-    return {int(role_id) for role_id in table()["cover"] if share_path(int(role_id), resource).exists()}
+def covers(resource: Path) -> list[int]:
+    newest = sorted(table()["cover"].items(), key=lambda item: item[1]["file"], reverse=True)
+    return [int(role_id) for role_id, _ in newest if share_path(int(role_id), resource).exists()]
 
 
 def _scene(source: Path, spot: dict) -> tuple[Image.Image, Image.Image]:

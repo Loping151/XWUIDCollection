@@ -94,6 +94,8 @@ b { font: 400 1.28em/1 Num, Song, serif; letter-spacing: 0; }
 .strip::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in oklch, var(--deep) 90%, transparent), color-mix(in oklch, var(--deep) 62%, transparent) 260px, transparent 470px); }
 .strip p { position: absolute; left: 44px; bottom: 22px; font-size: 44px; line-height: 1; white-space: nowrap; }
 .strip b { font-size: 112px; line-height: .9; margin-right: 18px; }
+.strip small { font: 500 28px/1 "Source Han Sans CN", "Noto Sans SC", sans-serif; color: var(--soft); margin-left: 18px; }
+.strip.support { margin-top: 40px; }
 
 .talk { padding: 72px 0 60px; background: var(--ground); }
 .talk .facts { padding: 0 46px 14px; }
@@ -192,7 +194,7 @@ b { font: 400 1.28em/1 Num, Song, serif; letter-spacing: 0; }
 <section class="squad">
   {{ fit(squad.line) }}
   <div class="facts">{% for n in report.played_notes %}<span>{{ n }}</span>{% endfor %}</div>
-  <ol>{% for bar in squad.bars %}<li class="strip" style="width: {{ bar.width }}px; background-color: {{ bar.tint }}; background-image: url({{ bar.image }})"><p class="song"><b>{{ bar.count }}</b>{{ bar.name }}</p></li>{% endfor %}</ol>
+  <ol>{% for bar in squad.bars %}<li class="strip{{ ' support' if bar.support }}" style="width: {{ bar.width }}px; background-color: {{ bar.tint }}; background-image: url({{ bar.image }})"><p class="song"><b>{{ bar.count }}</b>{{ bar.name }}{% if bar.support %}<small>三号位</small>{% endif %}</p></li>{% endfor %}</ol>
 </section>
 {% endif %}
 

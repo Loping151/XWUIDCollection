@@ -33,7 +33,7 @@ AXIS = 46
 LABEL = 96
 MONTH_DAYS = 14
 PILE_RATIO = 960 / 696
-STRIPS = 5
+STRIPS = 4
 STRIP_LEAST = 430
 _ENV = Environment(loader=FileSystemLoader(Path(__file__).parent / "templates"), autoescape=select_autoescape())
 _slots = asyncio.Semaphore(2)
@@ -263,23 +263,24 @@ def _seasons(report: Report) -> dict | None:
 
 
 def _squad(report: Report, resource: Path) -> dict | None:
-    played = report.played[:STRIPS]
-    if not played or played[0][1] < 3:
+    mains, supports = report.played(support=False)[:STRIPS], report.played(support=True)[:1]
+    if not mains or mains[0][1] < 3:
         return None
-    high = played[0][1]
+    high = mains[0][1]
     return {
         "bars": [
             {
                 "image": Markup(art.strip(role_id, resource)),
                 "tint": _tint(role_id),
-                "width": max(round(WIDTH * count / high), STRIP_LEAST),
+                "width": min(max(round(WIDTH * count / high), STRIP_LEAST), WIDTH),
                 "count": count,
                 "name": report.names[role_id],
+                "support": role_id in report.supports,
             }
-            for role_id, count in played
+            for role_id, count in mains + supports
         ],
         "face": f"{art.STRIP_FACE[0]:.1%}",
-        "line": _line([("出战最多",), (report.names[played[0][0]],), (str(high), "次")]),
+        "line": _line([("主力",), (report.names[mains[0][0]],), (str(high), "次")]),
     }
 
 
