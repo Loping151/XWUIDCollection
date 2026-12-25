@@ -62,11 +62,9 @@ async def _battles(uid: str) -> tuple[list[Season], set[int]]:
 
 async def _chains(folder: Path) -> dict[int, int]:
     from plugins.XutheringWavesUID.XutheringWavesUID.utils.player_store import read_player_json
-    from plugins.XutheringWavesUID.XutheringWavesUID.utils.resource.constant import NORMAL_LIST_IDS
 
     panels = await read_player_json(folder / "rawData.json")
-    chains = {row["role"]["roleId"]: sum(c["unlocked"] for c in row["chainList"]) for row in panels or []}
-    return {role_id: count for role_id, count in chains.items() if role_id not in NORMAL_LIST_IDS}
+    return {row["role"]["roleId"]: sum(c["unlocked"] for c in row["chainList"]) for row in panels or []}
 
 
 def role_of(text: str) -> int:
@@ -85,6 +83,9 @@ def favorites(
     pulled: Counter[int],
     background: int,
 ) -> list[int]:
+    from plugins.XutheringWavesUID.XutheringWavesUID.utils.resource.constant import NORMAL_LIST_IDS
+
+    chains = {i: count for i, count in chains.items() if i not in NORMAL_LIST_IDS or i == background}
     seen = Counter(role_id for season in seasons for role_id in set().union(*season.teams))
     most, best = (max(values.values(), default=0) or 1 for values in (seen, scores))
 
