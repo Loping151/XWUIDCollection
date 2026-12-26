@@ -35,6 +35,6 @@ xwuid小合集，依赖 [XutheringWavesUID](https://github.com/Loping151/Xutheri
 
 `data/XWUIDCollection/annual.json`：`AnnualAllYear` 打开后年度总结全年可用，默认关。
 
-年度总结里的唤取、声骸评分、指令次数来自本机数据，终焉矩阵和出战需要配置总排行 `WavesToken`，没有的部分不显示。指令次数每天归档到 `data/XWUIDCollection/annual/`，保留 370 天。
+年度总结里的唤取（不含常驻池）、声骸评分、指令次数来自本机数据，终焉矩阵和出战需要配置总排行 `WavesToken`，没有的部分不显示。指令次数每天归档到 `data/XWUIDCollection/annual/`，保留 370 天。
 
 充值默认仅预览，在控制台 `XWUIDCollectionRecharge` 开启「允许下单」后可下单，开启后自行负责。

@@ -115,7 +115,8 @@ async def collect(ev: Event, uid: str, today: date) -> Report | None:
         usage_of(ev.real_bot_id, ev.user_id, start, today),
         asyncio.to_thread(cover_of, ev.bot_id, ev.user_id, uid),
     )
-    gacha = await asyncio.to_thread(analyze, logs["data"], start, today) if logs else None
+    created = account.created if account else date.min
+    gacha = await asyncio.to_thread(analyze, logs["data"], start, today, created) if logs else None
     if not gacha and not usage:
         return None
     names = {int(role_id): char_id_to_char_name(role_id) or "" for role_id in get_all_char_id()}

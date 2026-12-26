@@ -1,9 +1,11 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from collections import Counter
 from dataclasses import dataclass
 
 NIGHT_END = 5
 PITY = 80
+OPENED = {"联动": date(2026, 6, 8), "忆旅": date(2026, 7, 10)}
+FIRST_PULL = timedelta(3)
 
 
 @dataclass(frozen=True)
@@ -40,24 +42,32 @@ class GachaYear:
         return sum(s.pulls for s in stars) / sum(s.worth for s in stars) * 100 if len(stars) >= 5 else 0
 
 
-def analyze(pools: dict[str, list[dict]], start: date, end: date) -> GachaYear | None:
+def _time(row: dict) -> datetime:
+    return datetime.strptime(row["time"], "%Y-%m-%d %H:%M:%S")
+
+
+def analyze(pools: dict[str, list[dict]], start: date, end: date, created: date = date.min) -> GachaYear | None:
     from plugins.XutheringWavesUID.XutheringWavesUID.utils.resource.constant import NORMAL_LIST
     from plugins.XutheringWavesUID.XutheringWavesUID.wutheringwaves_gachalog.merge_utils import has_history_gap_before
 
     days: Counter[date] = Counter()
     stars: list[Star] = []
     tens: dict[tuple[str, datetime], list[Star]] = {}
-    first = datetime.max
     night, nights = None, 0
     even_won = even_all = 0
+    first = min((_time(rows[-1]) for rows in pools.values() if rows), default=datetime.max)
+    gaps = [_time(row) for rows in pools.values() for row in rows if has_history_gap_before(row)]
+    since = max([first, *gaps]).date()
     for pool, rows in pools.items():
-        limited = "常驻" not in pool and not pool.startswith("新手")
+        if "常驻" in pool:
+            continue
+        limited = not pool.startswith("新手")
         even = limited and pool.startswith("角色")
-        pulls, known, fair = 0, False, "精准" not in pool
+        known = since < max([created + FIRST_PULL, *(day for kind, day in OPENED.items() if kind in pool)])
+        pulls, fair = 0, known or "精准" not in pool
         for row in reversed(rows):
-            time = datetime.strptime(row["time"], "%Y-%m-%d %H:%M:%S")
+            time = _time(row)
             inside = start <= time.date() <= end
-            first = min(first, time)
             if has_history_gap_before(row):
                 pulls, known, fair = 0, False, False
             pulls += 1
