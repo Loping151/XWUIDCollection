@@ -337,7 +337,6 @@ def build_context(report: Report, resource: Path) -> dict:
     return {
         "report": report,
         "tone": art.table()["cover"][str(report.cover.id)],
-        "name_size": round(min(MEASURE / max(_measure(report.name), 1), 150)),
         "ground": Markup(ground),
         "figure": Markup(figure),
         "cover_height": art.COVER_HEIGHT,

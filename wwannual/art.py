@@ -17,6 +17,7 @@ COVER_HEIGHT = 1500
 FACE_WIDTH = 250
 FACE_TOP = 600
 FADE = 130
+TRIM = 48
 MASK_CURVE = [max(0, min(255, round((i / 255 - 0.5) / 0.38 * 255))) for i in range(256)]
 PILE_FOCUS = (0.5, 0.34)
 STRIP = (WIDTH, 200)
@@ -34,7 +35,7 @@ def _fingerprint() -> Callable[[Path], str]:
     from plugins.XutheringWavesUID.XutheringWavesUID.utils.image_meta import CacheFingerprint
 
     masks = [(path.name, path.stat().st_size) for path in sorted((ASSETS / "mask").iterdir())]
-    sizes = (WIDTH, COVER_HEIGHT, FACE_WIDTH, FACE_TOP, FADE, MASK_CURVE, STRIP, STRIP_FACE, STRIP_PILE)
+    sizes = (WIDTH, COVER_HEIGHT, FACE_WIDTH, FACE_TOP, FADE, TRIM, MASK_CURVE, STRIP, STRIP_FACE, STRIP_PILE)
     draws = (_scene, _draw_cover, _draw_panel, _draw_strip, _draw_item)
     return CacheFingerprint(*draws, _cached, sizes, table(), masks)
 
@@ -82,19 +83,23 @@ def _draw_cover(source: Path, spot: dict) -> tuple[Image.Image, Image.Image]:
     image = image.resize(size, Image.Resampling.LANCZOS).crop(box)
     mask = mask.resize(size, Image.Resampling.LANCZOS).crop(box)
     ground = Image.new("RGB", (WIDTH, COVER_HEIGHT))
+    figure = Image.new("RGBA", ground.size)
     fade = Image.new("L", image.size, 255)
-    ramp = Image.linear_gradient("L").resize((WIDTH, FADE))
+    ramp = Image.linear_gradient("L")
+    fall = ramp.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    if offset + image.height < COVER_HEIGHT:
+        fade.paste(fall.resize((WIDTH, FADE)), (0, image.height - FADE))
+    alpha = ImageChops.multiply(mask, fade)
     if offset:
         edge = image.crop((0, 0, WIDTH, 24)).resize((60, 4), Image.Resampling.BOX).filter(ImageFilter.GaussianBlur(3))
         ground.paste(edge.resize((WIDTH, offset + FADE), Image.Resampling.BICUBIC), (0, 0))
-        fade.paste(ramp, (0, 0))
-    if offset + image.height < COVER_HEIGHT:
-        fade.paste(ramp.transpose(Image.Transpose.FLIP_TOP_BOTTOM), (0, image.height - FADE))
+        fade.paste(ramp.resize((WIDTH, FADE)), (0, 0))
+        cut = mask.crop((0, 0, WIDTH, 1)).resize((90, 1), Image.Resampling.BOX)
+        cut = cut.resize((WIDTH, TRIM), Image.Resampling.BICUBIC)
+        alpha.paste(0, (0, 0), ImageChops.multiply(cut, fall.resize((WIDTH, TRIM))))
     ground.paste(image, (0, offset), fade)
-    alpha = Image.new("L", ground.size)
-    alpha.paste(ImageChops.multiply(mask, fade), (0, offset))
-    figure = ground.convert("RGBA")
-    figure.putalpha(alpha)
+    image.putalpha(alpha)
+    figure.paste(image, (0, offset))
     return ground, figure
 
 

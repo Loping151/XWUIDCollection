@@ -31,8 +31,9 @@ b { font: 400 1.28em/1 Num, Song, serif; letter-spacing: 0; }
 .mast { position: absolute; left: 0; right: 0; top: 74px; text-align: center; font: 400 480px/1 Num; letter-spacing: -22px; text-indent: -22px; color: var(--pale); white-space: nowrap; }
 .dusk { position: absolute; inset: 50% 0 0; background: linear-gradient(transparent, color-mix(in oklch, var(--deep) 58%, transparent) 50%, var(--deep) 98%); }
 .top { position: absolute; left: 44px; right: 44px; top: 32px; display: flex; justify-content: space-between; }
-.title { position: absolute; left: 46px; bottom: {{ name_size * 1.12 + 208 }}px; font-size: 58px; line-height: 1.2; color: var(--glow); }
-.who { position: absolute; left: 42px; right: 44px; bottom: 208px; line-height: 1.12; white-space: nowrap; }
+.who { position: absolute; left: 42px; right: 44px; bottom: 208px; font-size: 150px; white-space: nowrap; }
+.title { margin-left: 4px; font-size: 58px; line-height: 1.2; color: var(--glow); }
+.name { width: max-content; line-height: 1.12; }
 .lines { position: absolute; left: 46px; right: 44px; bottom: 44px; display: flex; justify-content: space-between; }
 .lines p { font-size: 26px; color: var(--soft); white-space: nowrap; }
 .lines strong { display: block; font-size: 46px; line-height: 1.35; color: var(--pale); }
@@ -114,8 +115,10 @@ b { font: 400 1.28em/1 Num, Song, serif; letter-spacing: 0; }
   <img src="{{ figure }}">
   <div class="dusk"></div>
   <div class="top"><span>鸣潮年度总结</span><span>UID {{ report.uid }}</span></div>
-  {% if report.title %}<div class="title song">{{ report.title }}</div>{% endif %}
-  <div class="who song" style="font-size: {{ name_size }}px">{{ report.name }}</div>
+  <div class="who song">
+    {% if report.title %}<p class="title">{{ report.title }}</p>{% endif %}
+    <p class="name">{{ report.name }}</p>
+  </div>
   <div class="lines">
     {% if report.cover.name %}<p><strong class="song">{{ report.cover.name }}</strong>年度角色{% if report.cover.played %}，出战 {{ report.cover.played }} 次{% endif %}</p>{% endif %}
     {% if report.account %}
@@ -206,5 +209,11 @@ b { font: 400 1.28em/1 Num, Song, serif; letter-spacing: 0; }
 {% endif %}
 <div class="foot"><span>{{ report.start.year }}.{{ report.start.month }}.{{ report.start.day }} 至 {{ report.until.year }}.{{ report.until.month }}.{{ report.until.day }}</span>{% if footer %}<img src="{{ footer }}">{% endif %}</div>
 </div>
+<script>
+document.fonts.ready.then(() => {
+  const name = document.querySelector(".name");
+  name.style.fontSize = `${Math.min(1, name.parentNode.clientWidth / name.offsetWidth)}em`;
+});
+</script>
 </body>
 </html>

@@ -133,7 +133,7 @@ async def collect(ev: Event, uid: str, today: date) -> Report | None:
     return Report(
         start=start,
         until=today,
-        name=((ev.sender or {}).get("nickname") or "").strip()[:16] or ROVER,
+        name=((ev.sender or {}).get("nickname") or "").strip()[:32] or ROVER,
         uid=hide_uid(uid, waves.hide_uid_self_value if waves else ""),
         names=names,
         catalog=len(set(names.values())),
