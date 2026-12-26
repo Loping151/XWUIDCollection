@@ -22,7 +22,7 @@ except ImportError:
     from gsuid_core.utils.database.base_models import with_session as with_read_session
 
 ARCHIVE_PATH = get_res_path(["XWUIDCollection", "annual"]) / "usage.db"
-KEEP_DAYS = 370
+KEEP_DAYS = 1100
 SCHEMA = """
 create table if not exists person (id integer primary key, bot text, user text, unique (bot, user));
 create table if not exists command (id integer primary key, name text unique);
