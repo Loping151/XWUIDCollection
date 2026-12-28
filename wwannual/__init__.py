@@ -104,6 +104,6 @@ async def cmd_ww_annual_cover(bot: Bot, ev: Event) -> None:
     await bot.send(f"年度总结角色已设为【{name}】" if name else "年度总结角色已恢复自动选择", at_sender=True)
 
 
-@scheduler.scheduled_job("cron", hour=0, minute=40)
+@scheduler.scheduled_job("cron", hour="0,12", minute=40)
 async def archive_usage() -> None:
     await archive(date.today())

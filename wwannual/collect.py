@@ -11,7 +11,7 @@ from gsuid_core.models import Event
 
 from . import art
 from .gacha import analyze
-from .usage import cover_of, usage_of
+from .usage import cover_of, signs_of, usage_of
 from .report import Cover, Report, Season, Account
 
 SPAN = timedelta(364)
@@ -105,7 +105,7 @@ async def collect(ev: Event, uid: str, today: date) -> Report | None:
     from plugins.XutheringWavesUID.XutheringWavesUID.utils.resource.RESOURCE_PATH import PLAYER_PATH, RESOURCE_PATH
 
     start = today - SPAN
-    waves, logs, ranks, chains, account, (seasons, supports), usage, chosen = await asyncio.gather(
+    waves, logs, ranks, chains, account, (seasons, supports), usage, chosen, signs = await asyncio.gather(
         WavesUser.select_waves_user(uid, ev.user_id, ev.bot_id, game_id=WAVES_GAME_ID),
         read_player_json(PLAYER_PATH / uid / "gacha_logs.json"),
         read_player_json(PLAYER_PATH / uid / "charListData.json"),
@@ -114,6 +114,7 @@ async def collect(ev: Event, uid: str, today: date) -> Report | None:
         _battles(uid),
         usage_of(ev.real_bot_id, ev.user_id, start, today),
         asyncio.to_thread(cover_of, ev.bot_id, ev.user_id, uid),
+        asyncio.to_thread(signs_of, uid, start, today),
     )
     created = account.created if account else date.min
     gacha = await asyncio.to_thread(analyze, logs["data"], start, today, created) if logs else None
@@ -141,6 +142,7 @@ async def collect(ev: Event, uid: str, today: date) -> Report | None:
         account=account,
         gacha=gacha,
         usage=usage,
+        signs=signs,
         scores=sorted(scores.items(), key=lambda item: -item[1]),
         seasons=seasons,
         supports=supports,

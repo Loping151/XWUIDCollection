@@ -5,3 +5,4 @@ dependencies = []
 
 [tool.gsuid]
 require_plugins = [{ id = "XutheringWavesUID", repo = "https://github.com/Loping151/XutheringWavesUID", branch = "main" }]
+recommend_plugins = [{ id = "RoverSign", reason = "年度总结的签到天数", default_checked = false }]

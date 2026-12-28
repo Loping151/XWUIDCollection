@@ -7,7 +7,7 @@ from contextlib import closing
 from collections import Counter
 from collections.abc import Iterable
 
-from sqlmodel import col, func, select
+from sqlmodel import SQLModel, col, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gsuid_core.logger import logger
@@ -33,6 +33,7 @@ create table if not exists done (day integer primary key);
 create table if not exists cover (
     bot text, user text, uid text, role integer, primary key (bot, user, uid)
 ) without rowid;
+create table if not exists sign (uid text, month integer, days integer, primary key (uid, month)) without rowid;
 """
 
 FEATURES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
@@ -102,6 +103,19 @@ class CommandLog:
         return [tuple(row) for row in rows]
 
 
+class SignLog:
+    @classmethod
+    @with_read_session
+    async def of_day(cls, session: AsyncSession, day: date) -> list[str]:
+        table = SQLModel.metadata.tables.get("roversign")
+        if table is None:
+            return []
+        rows = await session.execute(
+            select(table.c.uid).where(table.c.date == day.isoformat(), table.c.game_sign == 1).distinct()
+        )
+        return [uid for (uid,) in rows]
+
+
 def _open() -> sqlite3.Connection:
     db = sqlite3.connect(ARCHIVE_PATH, timeout=30)
     db.executescript(SCHEMA)
@@ -125,10 +139,23 @@ def _save(day: date, rows: list[tuple[str, str, str, int]]) -> None:
         db.execute("insert or ignore into done values (?)", (day.toordinal(),))
 
 
+def _month(day: date) -> int:
+    return day.year * 100 + day.month
+
+
+def _save_signs(day: date, uids: list[str]) -> None:
+    with closing(_open()) as db, db:
+        db.executemany(
+            "insert into sign values (?, ?, ?) on conflict (uid, month) do update set days = days | excluded.days",
+            [(uid, _month(day), 1 << day.day) for uid in uids],
+        )
+
+
 def _prune(before: date) -> None:
     with closing(_open()) as db, db:
         db.execute("delete from usage where day < ?", (before.toordinal(),))
         db.execute("delete from done where day < ?", (before.toordinal(),))
+        db.execute("delete from sign where month < ?", (_month(before),))
 
 
 def _load(bot_id: str, user_id: str, start: date) -> tuple[list[tuple[date, str, int]], set[date]]:
@@ -154,6 +181,12 @@ def cover_of(bot_id: str, user_id: str, uid: str) -> int:
         return next((role_id for (role_id,) in found), 0)
 
 
+def signs_of(uid: str, start: date, end: date) -> list[date]:
+    with closing(_open()) as db:
+        rows = dict(db.execute("select month, days from sign where uid = ?", (uid,)))
+    return [day for day in _span(start, end) if rows.get(_month(day), 0) >> day.day & 1]
+
+
 def _span(start: date, end: date) -> list[date]:
     return [start + timedelta(i) for i in range((end - start).days + 1)]
 
@@ -161,6 +194,8 @@ def _span(start: date, end: date) -> list[date]:
 async def archive(today: date) -> None:
     start = today - timedelta(KEEP_DAYS)
     await asyncio.to_thread(_prune, start)
+    yesterday = today - timedelta(1)
+    await asyncio.to_thread(_save_signs, yesterday, await SignLog.of_day(yesterday))
     done = await asyncio.to_thread(_archived)
     days = [day for day in _span(start, today - timedelta(2)) if day not in done]
     for day in days:

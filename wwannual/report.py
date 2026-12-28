@@ -72,6 +72,7 @@ class Report:
     account: Account | None = None
     gacha: GachaYear | None = None
     usage: Usage | None = None
+    signs: list[date] = field(default_factory=list)
     scores: list[tuple[int, float]] = field(default_factory=list)
     seasons: list[Season] = field(default_factory=list)
     supports: set[int] = field(default_factory=set)
@@ -161,8 +162,15 @@ class Report:
         return notes
 
     @property
-    def usage_note(self) -> str:
-        return f"{len(self.usage.days)} 天里发了 {self.usage.total:,} 条指令，最长连续 {self.usage.streak[0]} 天"
+    def usage_notes(self) -> list[str]:
+        notes = []
+        if self.gacha:
+            days, streak = len(self.usage.days), self.usage.streak[0]
+            notes.append(f"{days} 天里发了 {self.usage.total:,} 条指令，最长连续 {streak} 天")
+        if self.signs:
+            since = f"{self.signs[0].month} 月起" if self.signs[0] - self.start > timedelta(31) else ""
+            notes.append(f"{since}共签到 {len(self.signs)} 天")
+        return notes
 
     def extremes(self, roles: list[int]) -> list[Star]:
         stars = [s for s in self.gacha.stars if s.known and s.id in roles] if self.gacha else []

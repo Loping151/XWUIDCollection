@@ -203,7 +203,7 @@ b { font: 400 1.28em/1 Num, Song, serif; letter-spacing: 0; }
 
 {% if talk %}
 <section class="talk">
-  {% if report.gacha %}<div class="facts">{{ report.usage_note }}</div>{% endif %}
+  {% if report.usage_notes %}<div class="facts">{% for n in report.usage_notes %}<span>{{ n }}</span>{% endfor %}</div>{% endif %}
   {% for line in talk %}{{ fit(line) }}{% endfor %}
 </section>
 {% endif %}
